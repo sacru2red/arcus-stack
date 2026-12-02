@@ -5,8 +5,8 @@ description: >-
   screenshot and 3 distinct proposed variant screenshots (Option A, B, C) by
   sequentially applying, capturing, and reverting on the working branch before
   waiting for user selection. Use when the user invokes "arcus-ui-propose",
-  "/arcus-ui-propose", "ui-propose", or asks for visual UI work, layout changes,
-  styling updates, or component redesigns.
+  "/arcus-ui-propose", "ui-propose", or asks for visual UI work whose look is
+  not already specified, such as layout changes or component redesigns.
 ---
 
 # ARCUS Visual UI Proposal & 4-Screenshot Comparison (`arcus-ui-propose`)
@@ -17,9 +17,11 @@ When performing visual UI work (creating or modifying layouts, components, styli
 
 ## 1. Scope Gate (When to Trigger vs. Skip)
 
-- **Trigger for**: Any visual UI addition, redesign, layout adjustment, styling/theme update, typography/spacing tweak, or new interactive component state where visual hierarchy, density, or look-and-feel matters.
-- **Skip for**: Purely non-visual frontend edits (e.g., invisible `aria-*` bug fixes, analytics event wiring, state/type refactoring with zero visual diff) or when the user explicitly provides a pixel-locked spec and says *"skip options, implement this exact spec"*.
-- **Subagent Guard**: Never block inside a background [`worker.md`](../arcus-mode/worker.md) subagent to ask a question; if delegated as a subagent, generate the 4 screenshots + saved patch diffs and return them to the top-level interactive turn for user selection.
+This gate is the only skip rule. Other skills link here instead of restating it.
+
+- **Trigger for**: A visual UI addition, redesign, layout or density change, theme change, or new interactive component state whose look the user has not already specified.
+- **Skip for**: Purely non-visual frontend edits (invisible `aria-*` fixes, analytics wiring, state or type refactors with zero visual diff). Also skip when the request already fixes the look with exact values and changes no layout or hierarchy ("set the button padding to 12px"), or when the user says to skip options.
+- **Never Block Guard**: Inside a [`worker.md`](../arcus-mode/worker.md) *(when co-installed)* subagent or an [`arcus-work-loop`](../arcus-work-loop/SKILL.md) *(when co-installed)* run, never stop to ask. Generate the 4 screenshots and saved patches, apply the recommended option, continue, and put the choice in the final handoff so the user can swap it.
 
 ## 2. Step-by-Step Sequential Capture & Revert Workflow
 
@@ -51,7 +53,7 @@ For each variant `X` in `a`, `b`, `c`:
 ### Step 4 — Verify Clean Working Tree & Present the 4-Screenshot Proposal
 1. After Option C is captured and reverted, verify `git status --porcelain` matches `00-status.txt` from Step 1 exactly. If any line differs, stop and show the user the difference before presenting options.
 2. Present the **4-Screenshot Visual Proposal Matrix** (embedding `00-before.png`, `01-option-a.png`, `02-option-b.png`, `03-option-c.png` with absolute paths or markdown image links, trade-offs, and your recommended option) per [ui-proposal-protocol.md](./references/ui-proposal-protocol.md#proposal-presentation-template).
-3. Ask the user which option to apply (`Option A`, `Option B`, `Option C`, or a hybrid graft such as *"Option B layout with Option A density"*).
+3. In a top-level interactive turn (otherwise see the Never Block Guard), ask the user which option to apply (`Option A`, `Option B`, `Option C`, or a hybrid graft such as *"Option B layout with Option A density"*).
 
 ### Step 5 — Apply Chosen Variant & Verify
 1. Once the user selects an option (or hybrid), restore the pinned baseline on `<tracked>` (`git restore --source=$BASE --worktree -- <tracked>` then `git restore --source=$IDX --staged -- <tracked>`), apply the saved patch (`git apply .audit/ui-propose/<task-slug>/option-<chosen>.patch`), and copy back any untracked variant files from `.audit/ui-propose/<task-slug>/files-<chosen>/` into the workspace (or graft the selected parts cleanly).

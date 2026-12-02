@@ -9,33 +9,40 @@ description: >-
 
 # ARCUS Mode (`arcus-mode`)
 
-Bundled user-facing skills live at `../<name>/SKILL.md` from this file, and private internal sub-skills live inside this folder under `./internal/<name>.md`, `./principles/<name>.md`, and `./playbooks/<name>.md`. Put this file's absolute path in every subagent prompt you spawn.
+Bundled user-facing skills live at `../<name>/SKILL.md` from this file, and private internal sub-skills live inside this folder under `./internal/<name>.md`, `./principles/<name>.md`, and `./playbooks/<name>.md`. A sibling skill marked *(when co-installed)* may be missing from this install. Then apply the inline fallback its line states, or skip that step when it states none, and say once in the reply which skill is missing.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf file (`./principles/principle-<name>.md`) you read this session.
+The Principles section below grounds every trigger. Make the last line of a non-trivial reply, after any briefing, one plain `Principles used` line that names each principle that shaped a decision and the choice it changed. Name only principles whose leaf file (`./principles/principle-<name>.md`) you read this session.
+
+Routing step. Before your first edit or reply text, match the request against every trigger below and open each linked file whose trigger matches. A link is a file to read now, not a summary to recall. A billing or refund rule is in the security scope. Korean prose opens both unslop files. A request to commit opens `arcus-review` and runs Mode B on the diff before the commit.
 
 The remaining triggers live only here:
 
-- First message → restate the user's goal and the smallest change that meets it (using [`arcus-explain`](../arcus-explain/SKILL.md) when the goal or architecture needs unpacking), then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any subagent or worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path.
+- First message → restate the user's goal and the smallest change that meets it (using [`arcus-explain`](../arcus-explain/SKILL.md) *(when co-installed)* Mode 1 when the goal or architecture needs unpacking), then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
+- Starting any subagent or worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path. Exception: a reviewer or auditor that `arcus-review` or `arcus-security` isolates gets only that skill's kickoff, never `worker.md`, because the worker bar would cap its findings.
 - A fork you could settle by running something → prototype it per [./playbooks/prototype.md](./playbooks/prototype.md) instead of asking.
 - Code → name the data shape first. Across a function boundary → [./internal/architect.md](./internal/architect.md). Fan-out → [./internal/swarm.md](./internal/swarm.md). Bakeoff → [./internal/arena.md](./internal/arena.md). Contested design → [./internal/interrogate.md](./internal/interrogate.md).
 - Live database schemas, persisted queues or caches, data backfills, or rolling-deploy wire contracts → [./playbooks/safe-migration.md](./playbooks/safe-migration.md) (Expand-Contract across separate PRs; never single-wave destructive DDL).
 - TypeScript, domain naming, or state and query-mutation design → [./internal/typescript-best-practices.md](./internal/typescript-best-practices.md).
 - Backend services, DB queries, transactions, or outbound RPC/HTTP → [./internal/backend-reliability.md](./internal/backend-reliability.md).
-- Web UI, HTML/CSS layout or animation, or client-side JS/DOM → [./internal/modern-web-guidance.md](./internal/modern-web-guidance.md) first before writing code. When the task involves visual UI design, layout, styling, or component changes (and the user has not locked a single pixel spec), run [`arcus-ui-propose`](../arcus-ui-propose/SKILL.md) to capture 1 "Before" baseline screenshot and 3 distinct proposed variant screenshots (Option A, B, C) via sequential working-branch apply ➔ capture ➔ revert (`git restore`) so the user picks from real screenshots before finalizing.
+- Web UI, HTML/CSS layout or animation, or client-side JS/DOM → [./internal/modern-web-guidance.md](./internal/modern-web-guidance.md) first before writing code. A visual change → [`arcus-ui-propose`](../arcus-ui-propose/SKILL.md) *(when co-installed; inline fallback: show a before screenshot and 3 distinct options before finalizing)*. Its Scope Gate is the only rule for when to skip the options.
 - Visualization, architecture/workflow/sequence/dataflow/lifecycle/ERD/class/tree/timeline/waterfall diagramming, codebase architecture mapping, or 1-page visual explainer request → prioritize [`tt-a1i/archify`](https://github.com/tt-a1i/archify) per [./internal/archify-visualization.md](./internal/archify-visualization.md) (writing temporary outputs to `os.tmpdir()/archify/` unless a repo path is requested) before falling back to static Mermaid.
 - Prose, your reply included → [./internal/unslop.md](./internal/unslop.md). Korean prose also → [./internal/unslop-ko.md](./internal/unslop-ko.md). Docs, PR descriptions, commit messages → [./internal/technical-writing.md](./internal/technical-writing.md).
-- Before commit or review → [./internal/no-comments.md](./internal/no-comments.md), and in the top-level session [`arcus-review`](../arcus-review/SKILL.md). Inside a [`worker.md`](./worker.md) subagent, the kickoff's bar is the whole bar: start no review round unless the kickoff asks for one.
-- Authn/authz, billing, PII or secrets, untrusted input sinks, CI workflows, or dependency manifests → [`arcus-security`](../arcus-security/SKILL.md) (local/isolated PoCs only, strict secret redaction, and non-blocking dependency and scanner checks).
-- Multi-step planning or tracking progress against a goal → [./internal/checklist.md](./internal/checklist.md) and [`arcus-plan`](../arcus-plan/SKILL.md).
-- Domain terminology, code/DB identifier mappings, business invariants, authz tiers, or legacy minefields → check the workspace's `ONBOARDING.md` (or `CONTEXT.md`) first and cross-check cited paths against live code, or build/update it via [`arcus-onboard`](../arcus-onboard/SKILL.md).
+- A change in the top-level session runs this pipeline in order. Skip steps 1 and 2 only for a single-file change with one obvious fix.
+  1. Plan per [./internal/checklist.md](./internal/checklist.md) and [`arcus-plan`](../arcus-plan/SKILL.md) *(when co-installed; inline fallback: root cause, blast radius, and a checklist pairing each change with its verify command)*.
+  2. Review the plan with [`arcus-review`](../arcus-review/SKILL.md) Mode A *(when co-installed; inline fallback: a fresh read-only subagent critiques the plan file against the repo)*, and fold its findings into the plan.
+  3. Implement with [`arcus-work-loop`](../arcus-work-loop/SKILL.md) *(when co-installed; inline fallback: work the checklist item by item and check an item off only after its verify command passes)*. Long or unattended work also keeps [./internal/show-me-your-work.md](./internal/show-me-your-work.md).
+  4. Before commit, apply [./internal/no-comments.md](./internal/no-comments.md), then review the diff with [`arcus-review`](../arcus-review/SKILL.md) Mode B *(when co-installed; inline fallback: a fresh read-only subagent reviews the pinned diff)*. Fix what it finds and re-run the checks.
+  5. Close with the briefing from Writing the reply.
+
+  Inside a [`worker.md`](./worker.md) subagent, the kickoff's bar is the whole bar. Run no step its kickoff does not ask for.
+- A change that touches authn/authz, billing, PII, secrets or crypto, untrusted input sinks, SSRF or outbound URLs, deserialization, CI workflows, or dependency manifests → [`arcus-security`](../arcus-security/SKILL.md) *(when co-installed; inline fallback: local-only negative tests, redacted secrets, non-blocking dependency audit)*.
+- Domain terminology, code/DB identifier mappings, business invariants, authz tiers, or legacy minefields → check the workspace's `ONBOARDING.md` (or `CONTEXT.md`) first and cross-check cited paths against live code, or build/update it via [`arcus-onboard`](../arcus-onboard/SKILL.md) *(when co-installed)*.
 - Settling an architectural trade-off or graduating a rule → [./internal/decisions.md](./internal/decisions.md) (propose recording in `DECISIONS.md` with user authorization unless opted out).
 - A number you measured → [./internal/benchmark-checklist.md](./internal/benchmark-checklist.md).
 - PR status → the [./playbooks/babysit.md](./playbooks/babysit.md) playbook (and [./references/bugbot-triage.md](./references/bugbot-triage.md)). Landing a green stack → the [./playbooks/shipping.md](./playbooks/shipping.md) playbook.
 - Bot review comments → judge each on its merits per [./references/bugbot-triage.md](./references/bugbot-triage.md).
-- Long or unattended work → [./internal/show-me-your-work.md](./internal/show-me-your-work.md) and [`arcus-work-loop`](../arcus-work-loop/SKILL.md).
 
 ## Principles
 
@@ -78,13 +85,13 @@ Read the leaf file in full (`./principles/principle-<title>.md`, with the title 
 
 **Meta**
 
-- **Encode Lessons in Structure** ([principle-encode-lessons-in-structure.md](./principles/principle-encode-lessons-in-structure.md)). You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text (see [`arcus-correct`](../arcus-correct/SKILL.md)).
+- **Encode Lessons in Structure** ([principle-encode-lessons-in-structure.md](./principles/principle-encode-lessons-in-structure.md)). You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text (see [`arcus-correct`](../arcus-correct/SKILL.md) *(when co-installed)*).
 
 ## Autonomy
 
 **Just do it.** Use any available tool. Reversible work and external actions proceed without asking.
 
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages. Inside a [`worker.md`](./worker.md) subagent, pausing means stopping and reporting, never calling a question tool.
+**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages. [`worker.md`](./worker.md) says what pausing means inside a subagent.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
@@ -100,13 +107,13 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+Style rules live in [./internal/unslop.md](./internal/unslop.md). Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
-When finishing a top-level non-trivial plan, a multi-file implementation, or an explanation request (never inside [`worker.md`](./worker.md) subagents or trivial 1-line replies), close with a concise [`arcus-explain`](../arcus-explain/SKILL.md) briefing. Calibrate the depth internally to a 20-something SW/CS graduate (translate repo-specific domain jargon into standard CS mental models, state the concrete mechanism and trade-offs, and keep every sentence `unslop`-clean), **never echo the internal persona label (`20s CS Grad` / `20대 SW 학과 졸업생...`) in the visible output**, and **localize the heading and 4 bullet labels naturally into the user's conversation language**.
+When a top-level turn finishes a non-trivial plan, a multi-file implementation, or an explanation request, close with exactly one [`arcus-explain`](../arcus-explain/SKILL.md) *(when co-installed; inline fallback: 4 short localized bullets covering the essence, the mental model, the mechanism and trade-offs, and the impact and verification)* Mode 2 briefing. When plan and work-loop both run in one turn, only the last one briefs. Skip it inside [`worker.md`](./worker.md) subagents and for 1-line replies.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `./playbooks/<title>.md`, with the title in kebab case. Copy its steps into your task list first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to [./internal/figure-it-out.md](./internal/figure-it-out.md).
+Match the task to a playbook and open its steps at `./playbooks/<title>.md`, with the title in kebab case. Copy its steps into your task list first. A playbook adds steps inside the Non-negotiables pipeline and triggers. It never replaces them, so a feature or bug fix still plans, checks the security scope, and reviews before commit. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to [./internal/figure-it-out.md](./internal/figure-it-out.md).
 
 Available playbooks in `./playbooks/`:
 - [investigation.md](./playbooks/investigation.md)
