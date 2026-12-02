@@ -5,13 +5,17 @@ description: >-
   skill with context isolation, strict secret redaction, and local-only PoC
   boundaries. Use when the user invokes "arcus-security", "/arcus-security", or
   asks for a security audit, threat model, authz/IDOR check, secrets/CVE or
-  supply-chain audit, or pre-launch and PR security checks on auth, billing,
-  PII, untrusted input sinks, CI workflows, or dependency manifests.
+  supply-chain audit, or pre-launch and PR security checks on changes that
+  touch authn/authz, billing, PII, secrets or crypto, untrusted input sinks,
+  SSRF or outbound URLs, deserialization, CI workflows, or dependency
+  manifests.
 ---
 
 # ARCUS Security, Authz & Supply-Chain Audit (`arcus-security`)
 
 Prove real security flaws with concrete code-path traces and local negative tests. Drop unverified generic OWASP filler that has no reachable path in the repository. Follow the full checklists, scanner commands, and ledger template in [security-audit-protocol.md](./references/security-audit-protocol.md).
+
+**Scope.** Other skills route here when a change touches authn/authz, billing, PII, secrets or crypto, untrusted input sinks, SSRF or outbound URLs, deserialization, CI workflows, or dependency manifests.
 
 ## Mandatory Safety Guardrails
 

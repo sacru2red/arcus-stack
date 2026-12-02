@@ -22,7 +22,7 @@ When the user asks to **visualize, diagram, map, chart, or produce a visual 1-pa
   - **10 Native Diagram Types**: `architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`, `erd`, `class`, `tree`, `timeline`, `waterfall`.
   - **One-Page Visual Explainers (`explainer`)**: When the user asks for an interactive visual explainer page, a shareable 1-page breakdown, or a visual comparison/diagnosis page.
   - **Repository Architecture Health & Coupling (`code-analysis`)**: When the user asks to visually map or diagnose module coupling, dependency cycles, or refactoring scope across a codebase.
-- **Use [`arcus-ui-propose`](../../arcus-ui-propose/SKILL.md) instead for**:
+- **Use [`arcus-ui-propose`](../../arcus-ui-propose/SKILL.md) *(when co-installed)* instead for**:
   - Live application UI/component styling or layout changes where you capture **1 "Before" screenshot + 3 proposed variant screenshots (`Option A/B/C`)** from the actual running app via sequential working-branch apply ➔ capture ➔ revert.
 - **On-Demand Discipline (`[archify explainer: on-demand]` posture)**:
   - Prioritize `archify` whenever visualization, diagramming, or a visual explainer page is requested or materially clarifies a complex multi-module architecture plan. Do **not** generate unrequested HTML explainer pages on routine 1-line chat answers, simple bug fixes, or text-only requests (`unslop` compliance).

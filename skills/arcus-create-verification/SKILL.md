@@ -45,4 +45,4 @@ Run its own instructions end to end once: launch, doctor, drive ONE mapped featu
 
 ## 5. Offer the maintenance loop
 
-Point the user at [`arcus-maintain-verification`](../arcus-maintain-verification/SKILL.md) for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+Point the user at [`arcus-maintain-verification`](../arcus-maintain-verification/SKILL.md) *(when co-installed)* for keeping the map honest as the app changes. Suggest a cadence only if they ask.

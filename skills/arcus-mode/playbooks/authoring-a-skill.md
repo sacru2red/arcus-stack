@@ -2,7 +2,7 @@
 
 **You own the skill's voice.**
 
-1. Use [arcus-skill-maker](../../arcus-skill-maker/SKILL.md) to author or update the `SKILL.md` file.
+1. Use [arcus-skill-maker](../../arcus-skill-maker/SKILL.md) *(when co-installed)* to author or update the `SKILL.md` file.
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.

@@ -1,5 +1,5 @@
 # Official ARCUS-STACK Repository Validation Script
-# Enforces D-001 (Universal Frontmatter & Relative Links), D-002/D-009/D-012 (15 Public Core Skills), D-003 (Zero Cursor/pstack Lock-in), and D-014 (Per-Skill Third-Party Notices)
+# Enforces D-001 (Universal Frontmatter & Relative Links), D-002/D-009/D-012 (15 Public Core Skills), D-003 (Zero Cursor/pstack Lock-in), and D-014 (Per-Skill Third-Party Notices), D-002 partial-install guards on sibling links, and one canonical security scope
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -30,7 +30,7 @@ foreach ($File in $SkillMarkdownFiles) {
         $Failures.Add("[Frontmatter] Missing YAML frontmatter in $($File.FullName)")
     }
 }
-Write-Host "[1/6] Checked YAML frontmatter in $FrontmatterChecked skill markdown files."
+Write-Host "[1/8] Checked YAML frontmatter in $FrontmatterChecked skill markdown files."
 
 # 2. Relative Markdown Link Resolution Check (Stripping fenced blocks, masking inline code spans)
 $AllMarkdownFiles = Get-ChildItem -Path $RepoRoot -Filter "*.md" -Recurse | Where-Object {
@@ -61,7 +61,7 @@ foreach ($File in $AllMarkdownFiles) {
         }
     }
 }
-Write-Host "[2/6] Checked $LinksChecked relative Markdown links across $($AllMarkdownFiles.Count) files."
+Write-Host "[2/8] Checked $LinksChecked relative Markdown links across $($AllMarkdownFiles.Count) files."
 
 # 3. Forbidden Unadapted pstack/Cursor Dependency Check in skills/
 $ForbiddenPattern = "disable-model-invocation|arcus-in-your-own-words|comment-sicko|decision-log-template\.tsv|scripts/log\.sh|watch-pr/watch-pr|worktree-audit\.sh|pstack-models\.mdc|cursor-team-kit|/deslop|control-ui|control-cli|(?<!make a )control skill|create-skill|/loop\b|claude-opus-5-5-|claude-fable-5-2|gemini-4-neon-xhigh|poteto-mode|poteto-agent|subagent_type|generalPurpose|environment:\s*`"(cloud|local)`"|Cursor cloud agent|Cursor's|~/.cursor/projects|\.cursor/worktrees|\*\*(ketchup|why|in-your-own-words|explain)\*\*"
@@ -69,7 +69,7 @@ $ForbiddenHits = @($SkillMarkdownFiles | Select-String -Pattern $ForbiddenPatter
 foreach ($Hit in $ForbiddenHits) {
     $Failures.Add("[Forbidden Dependency] $($Hit.Path):$($Hit.LineNumber): $($Hit.Line.Trim())")
 }
-Write-Host "[3/6] Checked $($SkillMarkdownFiles.Count) skill files for unadapted Cursor/pstack dependencies (Hits: $($ForbiddenHits.Count))."
+Write-Host "[3/8] Checked $($SkillMarkdownFiles.Count) skill files for unadapted Cursor/pstack dependencies (Hits: $($ForbiddenHits.Count))."
 
 # 4. Two-Tier Public Skill Layout, Manifest JSON & .agents/skills.json Parity Check
 $TopLevelSkills = @(Get-ChildItem -Path $SkillsRoot -Directory | Where-Object { -not $_.Name.StartsWith('.') } | Sort-Object Name)
@@ -116,7 +116,7 @@ if ($ParsedManifests.ContainsKey($SkillsJsonPath)) {
         $Failures.Add("[Manifest Parity] .agents/skills.json entries ($($EntryPaths -join ', ')) must include 'skills'")
     }
 }
-Write-Host "[4/6] Verified $($TopLevelSkills.Count) public core skills and $($ManifestFiles.Count) JSON manifests."
+Write-Host "[4/8] Verified $($TopLevelSkills.Count) public core skills and $($ManifestFiles.Count) JSON manifests."
 
 # 5. License Attribution Check (LICENSE, NOTICE, LICENSES/ texts, and every NOTICE-listed file exists)
 foreach ($Required in @("LICENSE", "NOTICE", "LICENSES\pstack-MIT.txt", "LICENSES\Apache-2.0.txt")) {
@@ -146,7 +146,7 @@ if (Test-Path -LiteralPath $NoticePath) {
         }
     }
 }
-Write-Host "[5/6] Checked license files, $($NoticeEntries.Count) NOTICE-attributed paths, and $($NoticeLicenseRefs.Count) license-text references."
+Write-Host "[5/8] Checked license files, $($NoticeEntries.Count) NOTICE-attributed paths, and $($NoticeLicenseRefs.Count) license-text references."
 
 # 6. Per-Skill Third-Party Notices (D-014): skills/<skill>/THIRD_PARTY_NOTICES.md must match what sync-notices.ps1 generates
 # Windows PowerShell 5.1 turns redirected native stderr into a terminating error under "Stop".
@@ -157,7 +157,71 @@ $ErrorActionPreference = "Stop"
 if ($NoticeSyncExit -ne 0) {
     foreach ($Line in $NoticeSync) { $Failures.Add("[Notices] $Line") }
 }
-Write-Host "[6/6] Checked per-skill third-party notices against NOTICE."
+Write-Host "[6/8] Checked per-skill third-party notices against NOTICE."
+
+# 7. Partial-install guard (D-002): a link from one skill's files into another skill must say "when co-installed"
+# before the next link, because `npx skills add --skill <name>` installs a subset and the other skill may be missing.
+$SkillsRootFull = [IO.Path]::GetFullPath($SkillsRoot).TrimEnd('\', '/')
+function Get-OwningSkill([string]$FullPath) {
+    $Rel = $FullPath.Substring($SkillsRootFull.Length).TrimStart('\', '/')
+    return ($Rel -split '[\\/]')[0]
+}
+$SiblingLinksChecked = 0
+foreach ($File in $SkillMarkdownFiles) {
+    $Owner = Get-OwningSkill $File.FullName
+    $LineNo = 0
+    foreach ($Line in (Get-Content -LiteralPath $File.FullName)) {
+        $LineNo++
+        $Links = [regex]::Matches($Line, '\[[^\]]+\]\(([^)]+)\)')
+        for ($I = 0; $I -lt $Links.Count; $I++) {
+            $Target = ($Links[$I].Groups[1].Value -split '#')[0].Trim()
+            if ($Target -notmatch '^(\.\./)+arcus-') { continue }
+            $Resolved = [IO.Path]::GetFullPath((Join-Path $File.DirectoryName $Target))
+            if (-not $Resolved.StartsWith($SkillsRootFull, [StringComparison]::OrdinalIgnoreCase)) { continue }
+            if ((Get-OwningSkill $Resolved) -eq $Owner) { continue }
+            $SiblingLinksChecked++
+            $Start = $Links[$I].Index + $Links[$I].Length
+            $End = if ($I + 1 -lt $Links.Count) { $Links[$I + 1].Index } else { $Line.Length }
+            if (-not $Line.Substring($Start, $End - $Start).Contains("when co-installed")) {
+                $Failures.Add("[Co-install Guard] $($File.FullName):${LineNo}: link to '$Target' needs a '(when co-installed)' guard")
+            }
+        }
+    }
+}
+Write-Host "[7/8] Checked $SiblingLinksChecked cross-skill links in skill files for a co-install guard."
+
+# 8. One security scope: any skill text that lists two or more security triggers (body lines, and each SKILL.md
+# description joined across its folded YAML lines) must contain the exact scope arcus-security states.
+$SecurityScope = "authn/authz, billing, PII, secrets or crypto, untrusted input sinks, SSRF or outbound URLs, deserialization, CI workflows, or dependency manifests"
+$ScopeAnchors = @('authn', 'billing', 'untrusted input', 'deserialization', 'CI workflows', 'dependency manifests')
+function Test-ScopeText([string]$Text, [string]$Where) {
+    $Hits = @($ScopeAnchors | Where-Object { $Text.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count
+    if ($Hits -lt 2) { return 0 }
+    if ($Text.IndexOf($SecurityScope, [StringComparison]::OrdinalIgnoreCase) -lt 0) {
+        $Failures.Add("[Security Scope] ${Where}: security trigger list differs from the canonical scope in arcus-security")
+    }
+    return 1
+}
+$ScopeListsChecked = 0
+foreach ($File in $SkillMarkdownFiles) {
+    $Raw = Get-Content -LiteralPath $File.FullName -Raw
+    $Fm = [regex]::Match($Raw, '\A---\r?\n([\s\S]*?)\r?\n---')
+    $BodyStartLine = 1
+    if ($Fm.Success) {
+        $BodyStartLine = ([regex]::Matches($Fm.Value, '\n')).Count + 2
+        $Desc = [regex]::Match($Fm.Groups[1].Value, '(?ms)^description:\s*(?:>-?|\|-?)?\s*(.*?)(?=^\S|\z)')
+        if ($Desc.Success) {
+            $ScopeListsChecked += Test-ScopeText (($Desc.Groups[1].Value -replace '\s+', ' ').Trim()) "$($File.FullName) (description)"
+        }
+    }
+    $LineNo = 0
+    foreach ($Line in ($Raw -split '\r?\n')) {
+        $LineNo++
+        if ($LineNo -lt $BodyStartLine) { continue }
+        $ScopeListsChecked += Test-ScopeText $Line "$($File.FullName):$LineNo"
+    }
+}
+Write-Host "[8/8] Checked $ScopeListsChecked security trigger lists against the canonical scope."
 
 if ($Failures.Count -gt 0) {
     Write-Host "`nVALIDATION FAILED ($($Failures.Count) issues):" -ForegroundColor Red

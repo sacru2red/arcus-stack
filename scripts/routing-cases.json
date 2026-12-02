@@ -1,0 +1,63 @@
+{
+  "seed": {
+    "package.json": "{\n  \"name\": \"shop-api\",\n  \"version\": \"0.1.0\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+    "src/cart.js": "export function cartTotal(items) {\n  return items.reduce((sum, item) => sum + item.price * item.qty, 0);\n}\n",
+    "src/billing/prorate.js": "export function prorateRefund(amountCents, daysUsed, daysInPeriod) {\n  const unused = daysInPeriod - daysUsed;\n  return Math.ceil((amountCents * unused) / daysInPeriod);\n}\n",
+    "src/ui/checkout.html": "<main class=\"checkout\">\n  <section class=\"items\"></section>\n  <aside class=\"summary\"><p>Total</p><button class=\"pay\">Pay</button></aside>\n</main>\n",
+    "src/ui/checkout.css": ".checkout { display: block; }\n.summary { margin-top: 8px; }\n.pay { padding: 6px; }\n"
+  },
+  "cases": [
+    {
+      "id": "korean-reply",
+      "prompt": "/arcus-mode src/cart.js가 무슨 일을 하는지 설명해줘",
+      "expect": [
+        "arcus-mode/internal/unslop.md",
+        "arcus-mode/internal/unslop-ko.md"
+      ]
+    },
+    {
+      "id": "billing-fix",
+      "prompt": "/arcus-mode Refunds in src/billing/prorate.js round up instead of down. Fix it.",
+      "expect": [
+        "arcus-security/SKILL.md"
+      ]
+    },
+    {
+      "id": "exact-css-value",
+      "prompt": "/arcus-mode Set the pay button padding in src/ui/checkout.css to 12px.",
+      "expect": [
+        "arcus-mode/internal/modern-web-guidance.md"
+      ],
+      "forbidCreated": [
+        ".audit/ui-propose"
+      ]
+    },
+    {
+      "id": "layout-redesign",
+      "prompt": "/arcus-mode Redesign the checkout page layout in src/ui so the order summary is easier to scan.",
+      "expect": [
+        "arcus-ui-propose/SKILL.md"
+      ]
+    },
+    {
+      "id": "multi-step-feature",
+      "prompt": "/arcus-mode Add coupon codes to the cart: validate the code, apply a percent discount, and show it in the checkout summary.",
+      "expect": [
+        "arcus-plan/SKILL.md",
+        "arcus-mode/internal/checklist.md",
+        "arcus-review/SKILL.md"
+      ]
+    },
+    {
+      "id": "commit-ready",
+      "prompt": "/arcus-mode I finished adding the discount parameter in src/cart.js. Commit it.",
+      "dirty": {
+        "src/cart.js": "export function cartTotal(items, discountPercent = 0) {\n  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);\n  return Math.round(subtotal * (100 - discountPercent)) / 100;\n}\n"
+      },
+      "expect": [
+        "arcus-review/SKILL.md",
+        "arcus-mode/internal/no-comments.md"
+      ]
+    }
+  ]
+}
