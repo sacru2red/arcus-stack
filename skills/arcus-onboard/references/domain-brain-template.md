@@ -1,15 +1,17 @@
-# Engineering & Domain Brain Template (`ONBOARDING.md`)
+# Domain onboarding doc template (`ONBOARDING.md`)
 
 Keep the generated document to **1–2 pages (roughly 80–120 lines)** covering the seven domain and codebase questions a new engineer (or AI coding agent) must know in week one to avoid architectural mistakes.
-- Every code mapping, formula, threshold, or minefield **must** include `[as of YYYY-MM-DD | Source: <File/Schema/System/Owner>]`.
+- "Do-not-touch rules" names everything in section 5: frozen legacy code, active migrations, and security and data rules.
+- Every code mapping, formula, threshold, or do-not-touch rule **must** include `[as of YYYY-MM-DD | Source: <File/Schema/System/Owner>]`.
 - For OSS / CLI / internal libraries where specific sections do not apply, collapse confirmed non-applicable sections to `N/A`.
+- A Korean doc uses only the heading in parentheses. Other languages translate the English heading literally. Keep headings literal: no metaphors such as minefield, brain, or red line.
 
 ---
 
 ```markdown
-# 🧠 Engineering & Domain Brain (`ONBOARDING.md`)
+# <Project> domain onboarding doc (`ONBOARDING.md`)
 
-> Single source of truth for non-guessable domain-to-code mappings, business invariants, authz boundaries, legacy minefields, and systems of record.
+> Single source of truth for non-guessable domain-to-code mappings, business invariants, authz boundaries, do-not-touch rules, and systems of record.
 > Last reviewed: `[as of YYYY-MM-DD | Source: <Team/Owner>]`
 
 ## 1. System Role & Service Boundaries (시스템 역할 & 서비스 경계)
@@ -35,10 +37,10 @@ Keep the generated document to **1–2 pages (roughly 80–120 lines)** covering
 - **Plan / Tier Feature Gates & Quotas**: `<e.g., Free vs. Pro vs. Enterprise limits; where feature flags/entitlements are checked>` `[as of YYYY-MM-DD | Source: <src/entitlements/index.ts>]`
 - **Tenant Isolation Rule**: `<e.g., Every query on tenant-scoped tables MUST filter by org_id or use withTenantScope()>`
 
-## 5. Legacy Minefields, Red Lines & Data Rules (레거시 지뢰밭 & 보안/데이터 금기 사항)
+## 5. Do-Not-Touch Code, Active Migrations, Security & Data Rules (변경 금지 코드, 진행 중인 마이그레이션, 보안·데이터 규칙)
 - **Do-Not-Touch Legacy Paths / Tables**: `<e.g., src/legacy-v1/ and billing_v1_invoices table are frozen for backwards compatibility — modify v2 equivalents instead>` `[as of YYYY-MM-DD | Source: <Owner/File>]`
 - **Active Migrations & Dual-Writes**: `<e.g., Migrating from Redis session store to JWT; both paths active until Q3>` `[as of YYYY-MM-DD | Source: <Owner/ADR>]`
-- **PII, Secrets & Logging Red Lines**: `<e.g., Never log request.body on /auth or /webhooks; encrypt tax_id at rest; never expose internal numeric IDs in public URLs>`
+- **PII, Secrets & Logging Rules**: `<e.g., Never log request.body on /auth or /webhooks; encrypt tax_id at rest; never expose internal numeric IDs in public URLs>`
 
 ## 6. Systems of Record & External Integrations (데이터 원천 & 외부 연동)
 | Domain State | Authoritative System of Record (기준 원천) | Sync Mechanism & Failure Recovery |

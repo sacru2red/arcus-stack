@@ -14,7 +14,7 @@ Execute the task autonomously in an iterative implementation-and-verification lo
 ## Execution Loop
 
 1. **Resolve or Self-Seed the Task Checklist (4-Tier Discovery — Never Abort If Missing)**:
-   - **Domain Grounding First**: If `ONBOARDING.md` (or `CONTEXT.md`) exists in the workspace, consult it first so your implementation respects domain-to-code mappings, business invariants, authz tiers, and legacy red-line minefields (verifying cited code paths against live code).
+   - **Domain Grounding First**: If `ONBOARDING.md` (or `CONTEXT.md`) exists in the workspace, consult it first so your implementation respects domain-to-code mappings, business invariants, authz tiers, and do-not-touch rules (verifying cited code paths against live code).
    - **Role Boundary Note**: [`./references/work-loop-checklist.md`](./references/work-loop-checklist.md) is this skill's **meta sign-off rubric**, NOT the user's project task file. Never abort or exit the loop claiming you "could not find the checklist document on disk."
    - Resolve the active **Task Checklist** using this strict 4-tier priority order (a candidate from Tiers 1–3 is valid **only if** it matches the current task goal AND has at least one remaining unchecked `- [ ]` item not yet landed in subsequent turns or `git log`; otherwise immediately fall through to the next tier):
      1. **Tier 1 (Explicit Path or Inline Prompt)**: If the user's message includes `- [ ]` items inline or names a plan/checklist file path on disk that exists and has pending `- [ ]` items for this goal, adopt those items (and their paired `➔ Verify:` lines). If the named file does not exist on disk or has 0 pending `- [ ]` items, never abort—fall through to Tier 2.
