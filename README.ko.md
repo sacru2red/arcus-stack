@@ -98,7 +98,7 @@ $arcus-work-loop -> 테스트·빌드 증거를 통과한 항목만 완료하며
 ### 5. 실시간 최신 웹 표준, 아키텍처 시각화 & 규칙 위생 (`modern-web-guidance`, `archify`, `arcus-onboard`, `arcus-correct`)
 - **최신 웹 표준 자동 적용**: HTML/CSS/클라이언트 JS 작업 시 `npx -y modern-web-guidance@latest`로 Google Chrome 공식 가이드와 Web Platform Baseline 등급을 실시간 조회해 필요한 `@supports` 폴백만 작성합니다.
 - **아키텍처 시각화 (`archify`)**: 시스템·워크플로우·ERD 등 10종 다이어그램 요청 시 `tt-a1i/archify`를 OS 임시 폴더 격리 방식으로 우선 호출합니다.
-- **도메인 지도 & 규칙 위생**: `arcus-onboard`가 1~2페이지 `ONBOARDING.md`(도메인 용어 매핑, 불변식, 레거시 지뢰밭)를 기준일 태그와 함께 유지하고, `arcus-correct`가 반복 실수를 타입·린트·테스트로 승격하며 낡은 규칙을 정리합니다.
+- **도메인 지도 & 규칙 위생**: `arcus-onboard`가 1~2페이지 `ONBOARDING.md`(도메인 용어 매핑, 불변식, 변경 금지 코드)를 기준일 태그와 함께 유지하고, `arcus-correct`가 반복 실수를 타입·린트·테스트로 승격하며 낡은 규칙을 정리합니다.
 
 ---
 
@@ -151,7 +151,7 @@ $arcus-work-loop -> 테스트·빌드 증거를 통과한 항목만 완료하며
 ### 3. 도메인 지식 · 이력 · 규칙 위생 (4종)
 | 스킬 | 언제 쓰나요? | 얻는 결과 |
 | :--- | :--- | :--- |
-| **`arcus-onboard`** | 새 레포 합류 또는 도메인 규칙 정리 | 7대 핵심 항목(용어 매핑·불변식·레거시 지뢰밭)이 담긴 `ONBOARDING.md` |
+| **`arcus-onboard`** | 새 레포 합류 또는 도메인 규칙 정리 | 7대 핵심 항목(용어 매핑·불변식·변경 금지 코드)이 담긴 `ONBOARDING.md` |
 | **`arcus-why`** | 기존 코드의 설계 이유를 알고 싶을 때 | `DECISIONS.md`·커밋·PR 논의를 근거 링크와 함께 추적해 답변 |
 | **`arcus-correct`** | 에이전트 실수가 반복되거나 규칙이 비대할 때 | 반복 실수를 구조·타입·린트·테스트로 차단하고 죽은 규칙·사실 주장 삭제 |
 | **`arcus-ketchup`** | 긴 대화 후 변경점과 결정 사항만 볼 때 | 마지막 메시지 이후 변경 요약과 바로 선택 가능한 대기 결정 목록 |

@@ -98,7 +98,7 @@ Escalates automatically when changes touch authn/authz, billing, PII or secrets,
 ### 5. Live web standards, architecture visualization, and rule hygiene (`modern-web-guidance`, `archify`, `arcus-onboard`, `arcus-correct`)
 - **Live modern web standards**: Queries `npx -y modern-web-guidance@latest` before authoring HTML, CSS, or client-side JS so agents use current Web Platform Baseline status and apply `@supports` fallbacks only where needed.
 - **Architecture visualization (`archify`)**: Prioritizes `tt-a1i/archify` across 10 diagram types with OS temp-directory isolation (`D-010`) so working trees stay clean.
-- **Domain brain and rule hygiene**: `arcus-onboard` maintains a 1 to 2 page `ONBOARDING.md` with freshness tags (`[as of YYYY-MM-DD | Source: ...]`), and `arcus-correct` escalates recurring agent mistakes into architecture, types, lints, or tests while pruning dead or brittle prose rules.
+- **Domain onboarding and rule hygiene**: `arcus-onboard` maintains a 1 to 2 page `ONBOARDING.md` with freshness tags (`[as of YYYY-MM-DD | Source: ...]`), and `arcus-correct` escalates recurring agent mistakes into architecture, types, lints, or tests while pruning dead or brittle prose rules.
 
 ---
 
@@ -148,10 +148,10 @@ Flattening dozens of granular rules into top-level `skills/` clutters slash menu
 | **`arcus-create-verification`** | Repo lacks user-POV app verification | Project-local `verify-<app>` skill that launches and exercises real user flows |
 | **`arcus-maintain-verification`** | Feature changes broke older verify recipes | Updated verification skill and feature map reconciled against live code and app behavior |
 
-### 3. Domain brain, history, and rule hygiene (4)
+### 3. Domain onboarding, history, and rule hygiene (4)
 | Skill | When to run | What you get |
 | :--- | :--- | :--- |
-| **`arcus-onboard`** | Joining a repo or capturing domain rules | 1 to 2 page `ONBOARDING.md` (term mappings, invariants, minefields) with date tags |
+| **`arcus-onboard`** | Joining a repo or capturing domain rules | 1 to 2 page `ONBOARDING.md` (term mappings, invariants, do-not-touch rules) with date tags |
 | **`arcus-why`** | Tracing why existing code works a certain way | Cited rationale from `DECISIONS.md`, git commits, and PR discussions |
 | **`arcus-correct`** | Agent mistakes repeat or rules grow stale | Mistakes escalated into architecture, types, lints, or tests; dead rules and fact claims pruned |
 | **`arcus-ketchup`** | Catching up after a long session | Plain-language diff summary and decision-ready action items since your last message |

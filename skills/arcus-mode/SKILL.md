@@ -38,7 +38,7 @@ The remaining triggers live only here:
 
   Inside a [`worker.md`](./worker.md) subagent, the kickoff's bar is the whole bar. Run no step its kickoff does not ask for.
 - A change that touches authn/authz, billing, PII, secrets or crypto, untrusted input sinks, SSRF or outbound URLs, deserialization, CI workflows, or dependency manifests → [`arcus-security`](../arcus-security/SKILL.md) *(when co-installed; inline fallback: local-only negative tests, redacted secrets, non-blocking dependency audit)*.
-- Domain terminology, code/DB identifier mappings, business invariants, authz tiers, or legacy minefields → check the workspace's `ONBOARDING.md` (or `CONTEXT.md`) first and cross-check cited paths against live code, or build/update it via [`arcus-onboard`](../arcus-onboard/SKILL.md) *(when co-installed)*.
+- Domain terminology, code/DB identifier mappings, business invariants, authz tiers, or do-not-touch rules → check the workspace's `ONBOARDING.md` (or `CONTEXT.md`) first and cross-check cited paths against live code, or build/update it via [`arcus-onboard`](../arcus-onboard/SKILL.md) *(when co-installed)*.
 - Settling an architectural trade-off or graduating a rule → [./internal/decisions.md](./internal/decisions.md) (propose recording in `DECISIONS.md` with user authorization unless opted out).
 - A number you measured → [./internal/benchmark-checklist.md](./internal/benchmark-checklist.md).
 - PR status → the [./playbooks/babysit.md](./playbooks/babysit.md) playbook (and [./references/bugbot-triage.md](./references/bugbot-triage.md)). Landing a green stack → the [./playbooks/shipping.md](./playbooks/shipping.md) playbook.
