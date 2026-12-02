@@ -67,7 +67,7 @@ The [`arcus-mode`](../arcus-mode/SKILL.md) skill (when co-installed) shows the s
 
 ### 4. Draft the skill
 
-Follow [`arcus-skill-maker`](../arcus-skill-maker/SKILL.md) and its [universal-skill-spec.md](../arcus-skill-maker/references/universal-skill-spec.md) (when co-installed) to author the skill:
+Follow [`arcus-skill-maker`](../arcus-skill-maker/SKILL.md) *(when co-installed)* and its [universal-skill-spec.md](../arcus-skill-maker/references/universal-skill-spec.md) *(when co-installed)* to author the skill:
 
 - Path: default to `.agents/skills/<handle>-mode/SKILL.md` in the project (or `~/.agents/skills/<handle>-mode/SKILL.md` / `arcus-stack/skills/<handle>-mode/SKILL.md` if the user prefers a global skill).
 - Handle: the user's chosen identifier.

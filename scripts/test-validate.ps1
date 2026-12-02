@@ -184,6 +184,47 @@ Test-Case "hand-edited skill notice fails" 1 -Tag "[Notices] " {
     Add-Content -LiteralPath (Join-Path $d "skills\arcus-why\THIRD_PARTY_NOTICES.md") -Value "extra"
 }
 
+Test-Case "sibling skill link without a co-install guard fails" 1 -Tag "[Co-install Guard] " {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-mode\SKILL.md") -Value "`n- Reviews go to [``arcus-review``](../arcus-review/SKILL.md)."
+}
+
+Test-Case "guard on the second of two sibling links does not cover the first" 1 -Tag "[Co-install Guard] " {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-mode\SKILL.md") -Value "`nSee [a](../arcus-review/SKILL.md) and [b](../arcus-plan/SKILL.md) *(when co-installed)*."
+}
+
+Test-Case "guarded sibling skill link passes" 0 {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-mode\SKILL.md") -Value "`n- Reviews go to [``arcus-review``](../arcus-review/SKILL.md) *(when co-installed)*."
+}
+
+Test-Case "unguarded cross-skill link in an internal file fails" 1 -Tag "[Co-install Guard] " {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-mode\internal\checklist.md") -Value "`nSee [arcus-why](../../arcus-why/SKILL.md)."
+}
+
+Test-Case "link inside the same skill needs no guard" 0 {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-mode\internal\checklist.md") -Value "`nSee [arcus-mode](../SKILL.md) and [worker](../../arcus-mode/worker.md)."
+}
+
+Test-Case "drifted security scope in a folded description fails" 1 -Tag "[Security Scope] " {
+    param($d)
+    $File = Join-Path $d "skills\arcus-security\SKILL.md"
+    (Get-Content -LiteralPath $File -Raw) -replace 'SSRF or outbound URLs, deserialization, CI workflows, or dependency', 'CI workflows, or dependency' | Set-Content -LiteralPath $File -NoNewline
+}
+
+Test-Case "drifted security list without the authn anchor fails" 1 -Tag "[Security Scope] " {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-plan\SKILL.md") -Value "`n- For billing, PII, or untrusted input sinks, run arcus-security."
+}
+
+Test-Case "drifted security trigger list fails" 1 -Tag "[Security Scope] " {
+    param($d)
+    Add-Content -LiteralPath (Join-Path $d "skills\arcus-work-loop\SKILL.md") -Value "`n- When edits touch authn/authz, billing, CI workflows, or dependency manifests, run arcus-security."
+}
+
 if ($Failed -gt 0) {
     Write-Host "`n$Failed validate.ps1 regression case(s) failed." -ForegroundColor Red
     exit 1
