@@ -13,7 +13,7 @@ Bundled user-facing skills live at `../<name>/SKILL.md` from this file, and priv
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. Make the last line of a non-trivial reply, after any briefing, one plain `Principles used` line that names each principle that shaped a decision and the choice it changed. Name only principles whose leaf file (`./principles/principle-<name>.md`) you read this session.
+The Principles section below grounds every trigger. Make the last line of a non-trivial reply, after any briefing, one plain `Principles used` line that names each principle that shaped a decision and the choice it changed. Translate the `Principles used` label and each explanation into the reply's language, for example `적용한 원칙:` in Korean. Write each principle name exactly as the Principles section spells it, in English, so it matches its leaf file. Name only principles whose leaf file (`./principles/principle-<name>.md`) you read this session.
 
 Routing step. Before your first edit or reply text, match the request against every trigger below and open each linked file whose trigger matches. A link is a file to read now, not a summary to recall. A billing or refund rule is in the security scope. Korean prose opens both unslop files. A request to commit opens `arcus-review` and runs Mode B on the diff before the commit.
 
